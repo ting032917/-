@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>北宋陪房丫鬟模拟器</title>
+<style>
+body{margin:0;padding:0;font-family:KaiTi,serif;background:linear-gradient(to bottom,#ffe4e1,#e0ffff);color:#4b0082;height:100vh;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#title{text-align:center;font-size:1.5em;color:#c71585;padding:10px;border-bottom:2px solid gold;width:100%;background:rgba(255,255,255,.8)}
+.card{border:2px solid gold;border-radius:15px;background:rgba(255,240,245,.9);padding:15px;margin:10px;width:90%;box-shadow:0 4px 8px rgba(0,0,0,.1);overflow-y:auto;max-height:22vh}
+#diary-card{background:linear-gradient(to right,#fff0f5,#e6e6fa);border:3px dashed pink;font-style:italic}
+button{background:#ffb6c1;border:1px solid gold;border-radius:10px;padding:10px 20px;margin:5px;font-size:1em;color:#4b0082;cursor:pointer}
+button:hover{background:#ff69b4}
+.highlight{font-weight:bold;color:#ff4500}
+#main-container{width:100vw;flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center}
+</style>
+</head>
+<body>
+<div id="title">【北宋陪房丫鬟模拟器】<br>【小红书：云朵の】</div>
+<div id="main-container">
+<div id="player-card" class="card"><h3>🌸 玩家信息 🌸</h3><p id="player-info"></p></div>
+<div id="plot-card" class="card"><h3>📜 剧情进展 📜</h3><p id="plot-text"></p></div>
+<div id="event-card" class="card"><h3>🎲 随机事件 🎲</h3><p id="event-text"></p><div id="options"></div></div>
+<div id="npc-card" class="card"><h3>👥 NPC互动 👥</h3><p id="npc-text"></p></div>
+<div id="diary-card" class="card"><h3>💌 角色日记 💌</h3>
+<p id="diary-date"><span class="highlight">日期：</span></p>
+<p id="diary-weather"><span class="highlight">天气：</span></p>
+<p id="diary-mood"><span class="highlight">心情：</span></p>
+<p id="diary-content"><span class="highlight">日记内容：</span></p>
+<p id="diary-wish"><span class="highlight">角色愿望：</span></p>
+<p id="diary-tasks"><span class="highlight">当天任务完成情况：</span></p>
+</div>
+<button onclick="advanceMonth()">下一月 🌙</button>
+<button onclick="viewFamilyAssets()">查看家族资产 🏠</button>
+<button onclick="restartGame()">重开 🔄</button>
+</div>
+
+<script>
+let gameState={currentYear:1040,currentMonth:1,currentDay:1,player:{},family:{},npcs:[],assets:{family:0,personal:0},diary:{}};
+function randomInt(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function randomElement(arr){return arr[randomInt(0,arr.length-1)]}
+function initGame(){
+gameState.player={name:randomElement(['小兰','小翠','小红','小莲','小荷']),age:6,appearance:randomInt(30,95),temperament:randomInt(40,90),talent:randomInt(20,85),physique:randomInt(50,95),personality:['细心','勤奋',randomElement(['温柔','活泼','聪慧','倔强']),randomElement(['善良','机灵','忠诚'])],level:'粗使丫鬟',monthlySalary:600,birthday:`${randomInt(1,12)}月${randomInt(1,28)}日`};
+gameState.family={parents:{father:{job:randomElement(['门房','厨子','马夫']),salary:randomInt(600,1200)},mother:{job:randomElement(['洗衣','针线','厨娘']),salary:randomInt(400,900)}},assets:randomInt(1500,6000)};
+gameState.mistress={background:randomElement(['官宦','富商','书香']),husband:{job:randomElement(['七品县令','从六品员外','举人']),background:randomElement(['世家','新贵'])}};
+gameState.npcs=[];for(let i=0;i<6;i++){gameState.npcs.push({name:randomElement(['王嬷嬷','阿福','翠珠','账房李叔','绣房秋娘','厨房赵婶']),relation:randomElement(['上司','同伴','好友','暗中留意']),favor:randomInt(-30,70),interactions:[]})}
+gameState.assets.family=gameState.family.assets;gameState.assets.personal=0;updateDiary();updateUI()}
+function updateDiary(){const w=['晴☀️','雨🌧️','阴☁️','雪❄️'],m=['愉悦😊','忐忑😟','期待✨','平静🕊️'];gameState.diary={date:`${gameState.currentYear}年${gameState.currentMonth}月${gameState.currentDay}日`,weather:randomElement(w),mood:randomElement(m),content:'今日洒扫庭院，偷瞄了小姐新衣裳，好漂亮……（小声）希望明年能去绣房。',wish:'想成为大丫鬟→嬷嬷→掌事→……💭',tasks:'洒扫：完成√  端茶：完成√  守夜：未派'}}
+function updateUI(){
+document.getElementById('player-info').innerHTML=`姓名：${gameState.player.name}<br>年龄：${gameState.player.age}岁<br>容貌：${gameState.player.appearance}  心性：${gameState.player.temperament}<br>才艺：${gameState.player.talent}  体魄：${gameState.player.physique}<br>性格：${gameState.player.personality.join('、')}<br>身份：${gameState.player.level}（月钱${gameState.player.monthlySalary}文）`;
+document.getElementById('plot-text').innerHTML=`北宋仁宗${gameState.currentYear}年<br>你刚满6岁，正式开始在${randomElement(['主母','大娘子','二郎君'])}院当差。`;
+let ev=randomElement(['主母丢了玉佩','端午粽子中暑','夜半闻哭声']);document.getElementById('event-text').innerHTML=ev;let ops=['A：悄悄寻找','B：报告嬷嬷','C：装作不知'];let od=document.getElementById('options');od.innerHTML='';ops.forEach(o=>{let b=document.createElement('button');b.textContent=o;b.onclick=()=>handleChoice(o);od.appendChild(b)});
+let nt=gameState.npcs.map(n=>`${n.name}（${n.relation}） 好感${n.favor}`).join('<br>');document.getElementById('npc-text').innerHTML=nt;
+document.getElementById('diary-date').innerHTML=`<span class="highlight">日期：</span> ${gameState.diary.date}`;
+document.getElementById('diary-weather').innerHTML=`<span class="highlight">天气：</span> ${gameState.diary.weather}`;
+document.getElementById('diary-mood').innerHTML=`<span class="highlight">心情：</span> ${gameState.diary.mood}`;
+document.getElementById('diary-content').innerHTML=`<span class="highlight">日记：</span> ${gameState.diary.content}`;
+document.getElementById('diary-wish').innerHTML=`<span class="highlight">愿望：</span> ${gameState.diary.wish}`;
+document.getElementById('diary-tasks').innerHTML=`<span class="highlight">任务：</span> ${gameState.diary.tasks}`}
+function handleChoice(c){let n=gameState.npcs[randomInt(0,gameState.npcs.length-1)];n.favor+=randomInt(-15,25);n.interactions.push(`${gameState.currentMonth}月：因${c}而互动`);gameState.assets.personal+=randomInt(-200,400);gameState.diary.content+=` 今天${c}，心里${randomElement(['七上八下','暗自窃喜'])}。`;updateUI()}
+function advanceMonth(){gameState.currentMonth++;if(gameState.currentMonth>12){gameState.currentMonth=1;gameState.currentYear++;gameState.player.age++}gameState.assets.family+=gameState.family.parents.father.salary+gameState.family.parents.mother.salary;gameState.assets.personal+=gameState.player.monthlySalary;for(let i=0;i<15;i++){let a=gameState.npcs[randomInt(0,gameState.npcs.length-1)],b=gameState.npcs[randomInt(0,gameState.npcs.length-1)];if(a!==b){let act=randomElement(['说闲话','借东西','拌嘴']);a.interactions.push(`${gameState.currentMonth}月：与${b.name}${act}`);b.interactions.push(`${gameState.currentMonth}月：与${a.name}${act}`)}}updateDiary();updateUI()}
+function viewFamilyAssets(){alert(`家族资产：${gameState.assets.family}文\n你的私房钱：${gameState.assets.personal}文`)}
+function restartGame(){initGame()}
+initGame();
+</script>
+</body>
+</html>
